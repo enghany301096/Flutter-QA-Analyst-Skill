@@ -7,6 +7,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from recording_bounds import RECORDING_DURATION_SLACK, offset_outside_recording
+
 
 def run(*args):
     subprocess.run([str(a) for a in args], check=True)
@@ -14,10 +16,6 @@ def run(*args):
 
 def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
-
-
-# Upper slack matches build_report.validate interval checks (end <= duration + slack).
-RECORDING_DURATION_SLACK = 0.001
 
 
 def offset(value):
@@ -28,10 +26,6 @@ def offset(value):
     if not math.isfinite(sec) or sec < 0:
         raise ValueError('Offset must be finite and nonnegative')
     return sec
-
-
-def offset_outside_recording(sec, duration_seconds):
-    return duration_seconds is not None and sec > duration_seconds + RECORDING_DURATION_SLACK
 
 
 def stamp(sec):

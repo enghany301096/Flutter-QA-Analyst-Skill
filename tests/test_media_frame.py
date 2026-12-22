@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 
 from media import RECORDING_DURATION_SLACK, offset, offset_outside_recording  # noqa: E402
+from recording_bounds import RECORDING_DURATION_SLACK as BOUNDS_SLACK  # noqa: E402
 
 BUILD_REPORT = ROOT / 'scripts' / 'build_report.py'
 _spec = importlib.util.spec_from_file_location('build_report', BUILD_REPORT)
@@ -23,6 +24,11 @@ class FrameOffsetBoundsTest(unittest.TestCase):
         sec = offset('00:02:00')
         self.assertEqual(sec, self.duration)
         self.assertFalse(offset_outside_recording(sec, self.duration))
+
+    def test_duration_plus_slack_allowed(self):
+        sec = self.duration + RECORDING_DURATION_SLACK
+        self.assertFalse(offset_outside_recording(sec, self.duration))
+        self.assertEqual(build_report.RECORDING_DURATION_SLACK, BOUNDS_SLACK)
 
     def test_slack_matches_report_validate(self):
         slack = RECORDING_DURATION_SLACK
