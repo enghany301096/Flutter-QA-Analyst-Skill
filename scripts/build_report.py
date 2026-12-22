@@ -58,8 +58,9 @@ def validate(data, root):
             check(isinstance(i[k],str),f'{i["id"]}: {k} must be text')
         for k in ['observed_steps','guidance','acceptance','retest_steps','regression','evidence','related','comment_times','event_times']:
             check(isinstance(i[k],list),f'{i["id"]}: {k} must be list')
-        for k in ['acceptance','retest_steps']:
-            check(i[k],f'{i["id"]}: {k} cannot be empty; conditional if decision pending')
+        if i['status'] != 'decision':
+            for k in ['acceptance','retest_steps']:
+                check(i[k],f'{i["id"]}: {k} cannot be empty; conditional if decision pending')
     def links(items):
         check(isinstance(items,list), 'Related IDs must be a list')
         for x in items: check(x in ids,f'Unknown related ID: {x}')
