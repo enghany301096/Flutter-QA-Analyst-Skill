@@ -7,6 +7,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from recording_bounds import RECORDING_DURATION_SLACK, offset_outside_recording
+
 
 def run(*args):
     subprocess.run([str(a) for a in args], check=True)
@@ -126,7 +128,7 @@ def frame(args):
         raise ValueError('Choose a new PNG destination')
     sec = offset(args.at)
     info = probe(video)
-    if info['duration_seconds'] is not None and sec >= info['duration_seconds']:
+    if offset_outside_recording(sec, info['duration_seconds']):
         raise ValueError('Requested offset is outside video duration')
     dest.parent.mkdir(parents=True, exist_ok=True)
     run('ffmpeg', '-nostdin', '-v', 'error', '-n', '-ss', f'{sec:.6f}', '-i', video, '-map', f"0:{info['video_stream_index']}", '-frames:v', '1', '-threads', '1', dest)

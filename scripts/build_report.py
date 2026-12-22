@@ -8,6 +8,8 @@ import re
 from collections import Counter
 from pathlib import Path
 
+from recording_bounds import RECORDING_DURATION_SLACK
+
 PRIORITIES = {'P0','P1','P2','P3'}
 FEATURE_STATES = {'observed_working','partial','failed','reported_only','not_shown','verified_missing'}
 ISSUE_STATES = {'review','verify','decision','fixed_verified'}
@@ -67,7 +69,7 @@ def validate(data, root):
     def interval(t):
         check(t['video'] in videos, f'Unknown video: {t["video"]}')
         start,end=seconds(t['start']),seconds(t['end'])
-        check(0<=start<=end<=videos[t['video']]+0.001,f'Time outside recording: {t}')
+        check(0<=start<=end<=videos[t['video']]+RECORDING_DURATION_SLACK,f'Time outside recording: {t}')
     for f in data['features']:
         links(f['related'])
         for t in f['times']: interval(t)
