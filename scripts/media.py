@@ -16,6 +16,10 @@ def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding='utf-8')
 
 
+# Upper slack matches build_report.validate interval checks (end <= duration + slack).
+RECORDING_DURATION_SLACK = 0.001
+
+
 def offset(value):
     parts = str(value).split(':')
     if len(parts) > 3:
@@ -24,6 +28,10 @@ def offset(value):
     if not math.isfinite(sec) or sec < 0:
         raise ValueError('Offset must be finite and nonnegative')
     return sec
+
+
+def offset_outside_recording(sec, duration_seconds):
+    return duration_seconds is not None and sec > duration_seconds + RECORDING_DURATION_SLACK
 
 
 def stamp(sec):
@@ -126,7 +134,7 @@ def frame(args):
         raise ValueError('Choose a new PNG destination')
     sec = offset(args.at)
     info = probe(video)
-    if info['duration_seconds'] is not None and sec >= info['duration_seconds']:
+    if offset_outside_recording(sec, info['duration_seconds']):
         raise ValueError('Requested offset is outside video duration')
     dest.parent.mkdir(parents=True, exist_ok=True)
     run('ffmpeg', '-nostdin', '-v', 'error', '-n', '-ss', f'{sec:.6f}', '-i', video, '-map', f"0:{info['video_stream_index']}", '-frames:v', '1', '-threads', '1', dest)
