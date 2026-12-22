@@ -1,0 +1,4 @@
+interface:
+  display_name: "Flutter Video QA Review"
+  short_description: "Turn app recordings into evidence-based QA reports"
+  default_prompt: "Review the attached application recording, extract working features, issues and required changes, and create an Arabic Word QA report with timestamped screenshots, priorities, acceptance criteria and a retest plan."
