@@ -57,3 +57,51 @@ python scripts/build_report.py /path/to/sanitized/report.json --out /path/to/new
 ```
 
 Outputs `App-QA-Review-AR.docx`/`EN.docx`, matching Markdown, `issues.csv`, `report.json` and only referenced sanitized evidence copies. All source values in JSON must already be sanitized. The script rejects an existing output directory, unknown IDs, out-of-bounds timestamps, invalid statuses and unreviewed or unsafe screenshot paths. It cannot validate content accuracy or identify secrets. Render and visually QA the DOCX before delivering. For an actual report, adapt typography, widths or grouping if required; don't bypass QA.
+
+## Bilingual delivery (paired ledgers)
+
+When the same review is delivered in Arabic and English, produce two sanitized ledgers instead of one `report.json`:
+
+- **Paired file naming**: `report.ar.json` and `report.en.json` beside the same `evidence/` folder. The existing single-language `report.json` workflow above remains unchanged and fully valid; paired ledgers are an additional delivery pattern, not a replacement.
+- **One shared `evidence/` folder**: both JSON roots reference the identical relative `evidence/<file>` paths, so each sanitized screenshot is reviewed and redacted once and appears in both reports.
+- **ID and timestamp alignment**: QA- and AI- issue IDs, F- feature IDs, D- decision IDs, E- evidence IDs, and recording IDs must be identical across both ledgers, with identical timestamps (`start`/`end`/`time`) for the same observations. `related` links resolve identically in both. The only expected divergence is `language` (`"ar"` in the Arabic ledger, `"en"` in the English ledger) and free text.
+- **No translation by the builder**: the builder formats, it does not translate. Every free-text field in each JSON (summary, titles, observed/expected, captions, guidance, acceptance, retest text, limitations, timeline notes, etc.) must already be report-ready in that ledger's language before the builder runs.
+
+Build each ledger separately, each into its own new output directory (the script rejects an existing output directory):
+
+```sh
+python scripts/build_report.py /path/to/sanitized/report.ar.json --out /path/to/delivery/ar
+python scripts/build_report.py /path/to/sanitized/report.en.json --out /path/to/delivery/en
+```
+
+Then deliver `App-QA-Review-AR.docx` and `App-QA-Review-EN.docx` together with the shared sanitized evidence copies. Render and visually QA both DOCX files before delivering.
+
+Illustrative minimal pair (example only — not real evidence; the full contract fields still apply, and single-ledger reports normally use one complete `report.json`):
+
+```json
+{
+  "language": "ar",
+  "app": "تطبيق مثال",
+  "summary": "مثال توضيحي فقط؛ استبدله بالنتائج الفعلية المراجَعة.",
+  "recordings": [{"id":"V1","file":"demo.mp4","duration_seconds":120,"details":"1280x720"}],
+  "issues": [{
+    "id":"QA-001","title":"قائمة الانتظار لا تتقدم","source":"QA","category":"functional",
+    "priority":"P1","status":"review","actual":"0% عند نقطتي الملاحظة",
+    "evidence":[{"id":"E-001","video":"V1","time":"00:00:05","kind":"actual","file":"evidence/E-001.png","caption":"قائمة الانتظار في البداية؛ مقصوصة/منقّحة عند الحاجة","privacy_reviewed":true}]
+  }]
+}
+```
+
+```json
+{
+  "language": "en",
+  "app": "Example App",
+  "summary": "Illustrative only; replace with actual reviewed findings.",
+  "recordings": [{"id":"V1","file":"demo.mp4","duration_seconds":120,"details":"1280x720"}],
+  "issues": [{
+    "id":"QA-001","title":"Queue does not progress","source":"QA","category":"functional",
+    "priority":"P1","status":"review","actual":"0% at both observations",
+    "evidence":[{"id":"E-001","video":"V1","time":"00:00:05","kind":"actual","file":"evidence/E-001.png","caption":"Queue at start; cropped/redacted as needed","privacy_reviewed":true}]
+  }]
+}
+```
