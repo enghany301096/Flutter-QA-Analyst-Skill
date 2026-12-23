@@ -37,3 +37,5 @@ Priority is a recommendation, not verified severity or scope across all devices.
 ## Word appearance
 
 A4 portrait by default, comfortable margins, navy headings, editable tables, consistent body size, Arabic RTL, readable English IDs and timestamps, page numbering and automatic headings/contents where supported. Use a short executive summary before detailed cards; avoid forcing a page break before every card. Prefer side-by-side actual/reference if legible, stacked otherwise. Use real image captions with evidence IDs. Highlight only meaningful risk or unresolved decisions. Review all rendered pages and regenerate on issues; do not assert exact page counts before rendering.
+
+For bilingual delivery (paired Arabic and English ledgers sharing one `evidence/` folder with aligned IDs), see "Bilingual delivery (paired ledgers)" in [report-data.md](report-data.md).
